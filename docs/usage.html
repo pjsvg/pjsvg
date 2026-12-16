@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Usage — pjsvg</title>
+<link rel="stylesheet" href="style.css">
+<link rel="alternate" hreflang="ja" href="ja/usage.html">
+</head>
+<body>
+<header class="site">
+<a class="brand" href="index.html">pjsvg</a>
+<nav>
+<a href="index.html">Home</a>
+<a href="usage.html" aria-current="page">Usage</a>
+<a href="samples.html">Samples</a>
+<a href="reference.html">Reference</a>
+<a href="2021/pjsvg.html">Namespace</a>
+<a href="https://github.com/pjsvg/pjsvg">GitHub</a>
+<a class="lang" href="ja/usage.html" hreflang="ja" lang="ja">日本語</a>
+</nav>
+</header>
+<main>
+<h1>Usage</h1>
+<ul class="toc">
+<li><a href="#install">Install</a></li>
+<li><a href="#command">Command line</a></li>
+<li><a href="#exit">Exit status and messages</a></li>
+<li><a href="#reprocess">Editing and running again</a></li>
+</ul>
+
+<p>For what each element and attribute does, with small examples, see the <a href="reference.html">Reference</a>; complete files are in the <a href="samples.html">Samples</a>.</p>
+
+<h2 id="install">Install</h2>
+<pre><code>curl -fsSL https://github.com/pjsvg/pjsvg/releases/latest/download/install.sh | bash</code></pre>
+<p>The script first asks where to install:</p>
+<table>
+<tr><th>Choice</th><th>Where</th><th>Requirements</th></tr>
+<tr><td>System</td><td><code>/usr/local/bin</code></td><td>RHEL-family 9 and 10, Debian 12 and 13, Ubuntu 24.04 (x86_64). Installs libproj from the OS packages, using <code>sudo</code>.</td></tr>
+<tr><td>Local</td><td><code>~/.local/bin</code></td><td>Any Linux x86_64 with glibc 2.28 or later. The binary includes PROJ, so no packages and no <code>sudo</code> are needed.</td></tr>
+</table>
+<p>To choose without the question (for example in CI, where there is no terminal), add <code>--system</code> or <code>--local</code>:</p>
+<pre><code>curl -fsSL https://github.com/pjsvg/pjsvg/releases/latest/download/install.sh | bash -s -- --local</code></pre>
+<p>The latest release is installed by default. To install a particular version, set <code>PJSVG_VERSION</code> (for example <code>PJSVG_VERSION=0.2.0</code>) for <code>bash</code>. Run the script with <code>--help</code> for all options. The files are on the <a href="https://github.com/pjsvg/pjsvg/releases/latest">releases page</a>; you can also unpack a tar.gz and put <code>pjsvgp</code> in a directory on your <code>PATH</code> (the system build needs <code>libproj.so.25</code>).</p>
+<p>To update, run the same command again. To uninstall, remove <code>pjsvgp</code> and the license file:</p>
+<pre><code>sudo rm /usr/local/bin/pjsvgp &amp;&amp; sudo rm -r /usr/local/share/doc/pjsvg   # system
+rm ~/.local/bin/pjsvgp &amp;&amp; rm -r ~/.local/share/doc/pjsvg                 # local</code></pre>
+
+<h2 id="command">Command line</h2>
+<pre><code>pjsvgp [-d | --debug]... [--strip-geodata] [--geodata-dir DIR] &lt;pjsvg_file | -&gt;
+pjsvgp --version</code></pre>
+<p><code>pjsvgp</code> reads one file (<code>-</code> for standard input) and writes the processed document to standard output. Output is written only when the whole document has been processed successfully; on any error, standard output is empty.</p>
+<table>
+<tr><th>Option</th><th>Meaning</th></tr>
+<tr><td><code>-d</code>, <code>--debug</code></td><td>Print the reason for failures that are otherwise silent (see below). Repeat (<code>-dd</code>, <code>-ddd</code>) for more detail.</td></tr>
+<tr><td><code>--strip-geodata</code></td><td>Remove the GeoJSON data and rules from the output and keep only the drawn elements. See <a href="reference.html#strip-geodata">Reference</a>.</td></tr>
+<tr><td><code>--geodata-dir DIR</code></td><td>Directory for the <code>src</code> files of <code>pjsvg:geodata</code>. By default, the directory of the input file (the current directory for standard input).</td></tr>
+<tr><td><code>--version</code></td><td>Print <code>pjsvgp</code> and the version, and exit.</td></tr>
+</table>
+<p>Options may come before or after the file name. Long options must be written in full.</p>
+
+<h2 id="exit">Exit status and messages</h2>
+<table>
+<tr><th>Status</th><th>Meaning</th></tr>
+<tr><td>0</td><td>Success. GeoJSON warnings may still be printed to standard error.</td></tr>
+<tr><td>1</td><td>Invalid input or usage: a parse error, an unknown option, an undefined projection, an invalid number, and so on.</td></tr>
+<tr><td>2</td><td>A syntax error in a coordinate expression (<code>pjsvg:position</code>, <code>pjsvg:points</code>, <code>pjsvg:interpolate</code>) , or a syntax or structure error in GeoJSON data.</td></tr>
+<tr><td>other</td><td>The input file could not be opened. The status is the system error number (2 for a missing file).</td></tr>
+</table>
+<p>Most errors print a message to standard error, for example <code>Bad position syntax: '1;2'</code>. Some failures of the projection features print nothing and only exit with status 1, as the original pjsvg did; add <code>-d</code> to see the reason, for example <code>Unknown projection: 'merc'</code>.</p>
+
+<h2 id="reprocess">Editing and running again</h2>
+<p>The output keeps all pjsvg elements and attributes. You can edit it (change a projection, add points or rules) and run <code>pjsvgp</code> on it again. Running <code>pjsvgp</code> on its own output without changes gives exactly the same bytes. Elements generated from GeoJSON are removed and drawn again each time.</p>
+<p>To publish a picture without the GeoJSON data, use <code>--strip-geodata</code>. Keep the file with the data as your source, because a stripped file can no longer redraw the data.</p>
+</main>
+<footer class="site">
+<p>pjsvg is free software under the <a href="https://github.com/pjsvg/pjsvg/blob/main/LICENSE">MIT License</a>. Source and releases: <a href="https://github.com/pjsvg/pjsvg">github.com/pjsvg/pjsvg</a>.</p>
+</footer>
+</body>
+</html>

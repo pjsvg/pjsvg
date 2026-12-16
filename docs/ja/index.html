@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pjsvg — SVG として書く地図</title>
+<link rel="stylesheet" href="../style.css">
+<link rel="alternate" hreflang="en" href="../index.html">
+</head>
+<body>
+<header class="site">
+<a class="brand" href="index.html">pjsvg</a>
+<nav>
+<a href="index.html" aria-current="page">ホーム</a>
+<a href="usage.html">使い方</a>
+<a href="samples.html">サンプル</a>
+<a href="reference.html">リファレンス</a>
+<a href="2021/pjsvg.html">名前空間</a>
+<a href="https://github.com/pjsvg/pjsvg">GitHub</a>
+<a class="lang" href="../index.html" hreflang="en" lang="en">English</a>
+</nav>
+</header>
+<main>
+<h1>pjsvg</h1>
+<p class="lead">地図を SVG として書けます。座標を経度と緯度で書くと、<code>pjsvgp</code> が <a href="https://proj.org/">PROJ</a> で投影し、ファイルのそのほかの部分は書いたとおりに残します。出力はあなたの SVG のままなので、編集して何度でも <code>pjsvgp</code> にかけ直せます。</p>
+
+<ul>
+<li><strong>見た目を SVG と CSS で決められる。</strong><code>&lt;style&gt;</code>、クラス、記号、文字、手で描いた要素が、地図と同じファイルに残ります。GeoJSON の地物には、規則で選んだクラスを付けられます。</li>
+<li><strong>編集してかけ直せる。</strong>出力をもう一度 <code>pjsvgp</code> にかけると、バイト単位で同じになります。GeoJSON から作った要素は、処理のたびに作り直します。元のファイルと生成物を別々に管理する必要がありません。</li>
+<li><strong>図法の切り替えが 1 か所で済む。</strong><code>pjsvg:projection</code> の定義を変えるだけで、同じデータと見た目のまま、PROJ が扱えるどの図法の地図にもなります。</li>
+</ul>
+
+<figure>
+<img src="../examples/world-robinson.out.svg" alt="ロビンソン図法の世界地図。国を 7 色で塗り分け、日本は赤">
+<figcaption>GeoJSON のファイルからロビンソン図法で描いた世界地図。同じファイルをほかの 3 つの図法で描いたものは<a href="samples.html#world-maps">例</a>にあります。</figcaption>
+</figure>
+
+<h2 id="styling">SVG と CSS で仕上げる</h2>
+<p>同じ国境のデータを、メルカトル図法でヨーロッパの周辺に投影し、古地図のように仕上げたものです。<code>pjsvgp</code> が書くのは各国の <code>d</code> だけです。セピアの色（規則で選んだ CSS のクラス）、紙の質感と海岸のぼかし（SVG のフィルター）、周りの暗がり（グラデーション）、枠、題字、方位記号は、どれも同じファイルの中のふつうの SVG です。</p>
+<figure>
+<img src="../examples/europe-antique.out.svg" alt="メルカトル図法で描いた、セピア調の古地図風のヨーロッパ。二重の枠、題字 EVROPA、方位記号">
+<figcaption><a href="../examples/europe-antique.svg">europe-antique.svg</a> → <a href="../examples/europe-antique.out.svg">europe-antique.out.svg</a></figcaption>
+</figure>
+
+<h2 id="how">しくみ</h2>
+<p>pjsvg の名前空間を宣言した SVG のファイルに、座標を度で書きます。</p>
+<pre><code>&lt;svg xmlns="http://www.w3.org/2000/svg" xmlns:pjsvg="https://pjsvg.net/2021/pjsvg"&gt;
+  &lt;pjsvg:projection id="japan"&gt;
+    &lt;pjsvg:proj4 proj="merc" lon_0="137" ellps="WGS84"/&gt;
+    &lt;pjsvg:scale x="0.0002" y="-0.0002"/&gt;
+  &lt;/pjsvg:projection&gt;
+  &lt;path pjsvg:projection="japan" pjsvg:points="130,31 135,34 139.7,35.7"/&gt;
+&lt;/svg&gt;</code></pre>
+<p><code>pjsvgp</code> は、経路の <code>d</code> 属性（点では <code>x</code> と <code>y</code>）を計算し、文書を標準出力に書きます。ファイルのそのほかの部分は読んだとおりに残すので、出力もあなたの SVG のままです。出力を編集して、もう一度 <code>pjsvgp</code> にかけることもできます。</p>
+
+<ul class="cards">
+<li><strong>PROJ による投影</strong>PROJ が扱えるすべての投影と、続けて拡大・移動・回転。<a href="reference.html#projection">リファレンス</a></li>
+<li><strong>経路と点</strong>折れ線、なめらかなスプライン、長い線を投影に沿わせる適応的な分割。<a href="reference.html#points">リファレンス</a></li>
+<li><strong>GeoJSON</strong>GeoJSON を埋め込むか参照し、規則で選んだ CSS のクラスを付けて描く。<a href="reference.html#geodata">リファレンス</a></li>
+<li><strong>静的な地図に</strong>報告書、Web ページ、印刷物の図など、手で仕上げたい地図のための道具。<a href="usage.html">使い方</a></li>
+</ul>
+
+<h2 id="install">インストール</h2>
+<p>Linux（x86_64）で次を実行します。</p>
+<pre><code>curl -fsSL https://github.com/pjsvg/pjsvg/releases/latest/download/install.sh | bash</code></pre>
+<p>システムに入れるか、自分のユーザーだけに入れるかを尋ねます。詳しくは<a href="usage.html#install">使い方</a>を、配布ファイルとリリースノートは<a href="https://github.com/pjsvg/pjsvg/releases/latest">最新のリリース</a>をご覧ください。</p>
+
+<h2 id="next">次に読むもの</h2>
+<ul>
+<li><a href="usage.html">使い方</a>: インストール、コマンドライン、例。</li>
+<li><a href="samples.html">サンプル</a>: いくつかの図法の世界地図など、完成したファイル。</li>
+<li><a href="reference.html">リファレンス</a>: pjsvg のすべての要素と属性。</li>
+<li><a href="2021/pjsvg.html">名前空間</a>: 名前空間の URI <code>https://pjsvg.net/2021/pjsvg</code>。</li>
+</ul>
+</main>
+<footer class="site">
+<p>pjsvg は <a href="https://github.com/pjsvg/pjsvg/blob/main/LICENSE">MIT ライセンス</a>のフリーソフトウェアです。ソースと配布: <a href="https://github.com/pjsvg/pjsvg">github.com/pjsvg/pjsvg</a>。</p>
+</footer>
+</body>
+</html>

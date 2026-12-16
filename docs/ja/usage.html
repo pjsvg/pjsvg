@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>使い方 — pjsvg</title>
+<link rel="stylesheet" href="../style.css">
+<link rel="alternate" hreflang="en" href="../usage.html">
+</head>
+<body>
+<header class="site">
+<a class="brand" href="index.html">pjsvg</a>
+<nav>
+<a href="index.html">ホーム</a>
+<a href="usage.html" aria-current="page">使い方</a>
+<a href="samples.html">サンプル</a>
+<a href="reference.html">リファレンス</a>
+<a href="2021/pjsvg.html">名前空間</a>
+<a href="https://github.com/pjsvg/pjsvg">GitHub</a>
+<a class="lang" href="../usage.html" hreflang="en" lang="en">English</a>
+</nav>
+</header>
+<main>
+<h1>使い方</h1>
+<ul class="toc">
+<li><a href="#install">インストール</a></li>
+<li><a href="#command">コマンドライン</a></li>
+<li><a href="#exit">終了コードとメッセージ</a></li>
+<li><a href="#reprocess">編集と再処理</a></li>
+</ul>
+
+<p>要素と属性の働きは、小さな例とともに<a href="reference.html">リファレンス</a>に、完成したファイルは<a href="samples.html">サンプル</a>にあります。</p>
+
+<h2 id="install">インストール</h2>
+<pre><code>curl -fsSL https://github.com/pjsvg/pjsvg/releases/latest/download/install.sh | bash</code></pre>
+<p>最初に、どこに入れるかを尋ねます。</p>
+<table>
+<tr><th>選択</th><th>場所</th><th>条件</th></tr>
+<tr><td>システム</td><td><code>/usr/local/bin</code></td><td>RHEL 系 9・10、Debian 12・13、Ubuntu 24.04（x86_64）。libproj を OS のパッケージで入れます（<code>sudo</code> を使います）。</td></tr>
+<tr><td>ローカル</td><td><code>~/.local/bin</code></td><td>glibc 2.28 以上の Linux x86_64。PROJ を含むバイナリなので、パッケージも <code>sudo</code> も要りません。</td></tr>
+</table>
+<p>尋ねずに選ぶとき（端末が無い CI など）は、<code>--system</code> か <code>--local</code> を付けます。</p>
+<pre><code>curl -fsSL https://github.com/pjsvg/pjsvg/releases/latest/download/install.sh | bash -s -- --local</code></pre>
+<p>既定では最新の版を入れます。版を指定するときは、<code>bash</code> に環境変数 <code>PJSVG_VERSION</code>（例: <code>PJSVG_VERSION=0.2.0</code>）を渡します。すべてのオプションは <code>--help</code> で表示されます。配布ファイルは<a href="https://github.com/pjsvg/pjsvg/releases/latest">リリースのページ</a>にあります。tar.gz を展開して、<code>pjsvgp</code> を <code>PATH</code> の通ったディレクトリに置いてもかまいません（システム用のものは <code>libproj.so.25</code> が必要です）。</p>
+<p>更新するときは、同じコマンドをもう一度実行します。削除するときは、<code>pjsvgp</code> とライセンスのファイルを消します。</p>
+<pre><code>sudo rm /usr/local/bin/pjsvgp &amp;&amp; sudo rm -r /usr/local/share/doc/pjsvg   # システム
+rm ~/.local/bin/pjsvgp &amp;&amp; rm -r ~/.local/share/doc/pjsvg                 # ローカル</code></pre>
+
+<h2 id="command">コマンドライン</h2>
+<pre><code>pjsvgp [-d | --debug]... [--strip-geodata] [--geodata-dir DIR] &lt;pjsvg_file | -&gt;
+pjsvgp --version</code></pre>
+<p><code>pjsvgp</code> は 1 つのファイル（<code>-</code> なら標準入力）を読み、処理した文書を標準出力に書きます。出力を書くのは、文書全体の処理に成功したときだけです。失敗したときは、標準出力は空になります。</p>
+<table>
+<tr><th>オプション</th><th>意味</th></tr>
+<tr><td><code>-d</code>、<code>--debug</code></td><td>何も表示せずに失敗する場合（下記）に、理由を表示します。重ねる（<code>-dd</code>、<code>-ddd</code>）と詳しくなります。</td></tr>
+<tr><td><code>--strip-geodata</code></td><td>出力から GeoJSON のデータと規則を取り除き、描いた要素だけを残します。<a href="reference.html#strip-geodata">リファレンス</a>を参照。</td></tr>
+<tr><td><code>--geodata-dir DIR</code></td><td><code>pjsvg:geodata</code> の <code>src</code> のファイルを探すディレクトリ。既定は入力ファイルのあるディレクトリ（標準入力のときは現在のディレクトリ）。</td></tr>
+<tr><td><code>--version</code></td><td><code>pjsvgp</code> と版を表示して終わります。</td></tr>
+</table>
+<p>オプションはファイル名の前にも後にも書けます。長いオプションは省略せずに書きます。</p>
+
+<h2 id="exit">終了コードとメッセージ</h2>
+<table>
+<tr><th>終了コード</th><th>意味</th></tr>
+<tr><td>0</td><td>成功。GeoJSON の警告が標準エラーに出ることがあります。</td></tr>
+<tr><td>1</td><td>入力や使い方の誤り。解析の失敗、不明なオプション、定義されていない投影、不正な数値など。</td></tr>
+<tr><td>2</td><td>座標の式（<code>pjsvg:position</code>、<code>pjsvg:points</code>、<code>pjsvg:interpolate</code>）の構文の誤り、または GeoJSON のデータの構文・構造の誤り。</td></tr>
+<tr><td>その他</td><td>入力ファイルを開けない。終了コードはシステムのエラー番号（ファイルが無いときは 2）。</td></tr>
+</table>
+<p>ほとんどの誤りでは、標準エラーにメッセージが出ます（例: <code>Bad position syntax: '1;2'</code>）。投影の機能の失敗の一部は、元の pjsvg と同じく何も表示せずに終了コード 1 で終わります。<code>-d</code> を付けると理由が表示されます（例: <code>Unknown projection: 'merc'</code>）。</p>
+
+<h2 id="reprocess">編集と再処理</h2>
+<p>出力には pjsvg の要素と属性がすべて残ります。出力を編集して（投影を変える、点や規則を加えるなど）、もう一度 <code>pjsvgp</code> にかけられます。変えずに出力を処理すると、バイト単位で同じ出力になります。GeoJSON から作った要素は、処理のたびに取り除いて描き直します。</p>
+<p>GeoJSON のデータを含めずに図を公開するときは、<code>--strip-geodata</code> を使います。取り除いたファイルはデータを描き直せないので、データを含むファイルを元として残しておいてください。</p>
+</main>
+<footer class="site">
+<p>pjsvg は <a href="https://github.com/pjsvg/pjsvg/blob/main/LICENSE">MIT ライセンス</a>のフリーソフトウェアです。ソースと配布: <a href="https://github.com/pjsvg/pjsvg">github.com/pjsvg/pjsvg</a>。</p>
+</footer>
+</body>
+</html>

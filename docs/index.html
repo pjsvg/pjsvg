@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pjsvg — maps you write as SVG</title>
+<link rel="stylesheet" href="style.css">
+<link rel="alternate" hreflang="ja" href="ja/index.html">
+</head>
+<body>
+<header class="site">
+<a class="brand" href="index.html">pjsvg</a>
+<nav>
+<a href="index.html" aria-current="page">Home</a>
+<a href="usage.html">Usage</a>
+<a href="samples.html">Samples</a>
+<a href="reference.html">Reference</a>
+<a href="2021/pjsvg.html">Namespace</a>
+<a href="https://github.com/pjsvg/pjsvg">GitHub</a>
+<a class="lang" href="ja/index.html" hreflang="ja" lang="ja">日本語</a>
+</nav>
+</header>
+<main>
+<h1>pjsvg</h1>
+<p class="lead">Maps you write as SVG. Give coordinates in longitude and latitude, and <code>pjsvgp</code> projects them with <a href="https://proj.org/">PROJ</a>, leaving everything else in your file as it was. The output is still your SVG: edit it and run <code>pjsvgp</code> again, as often as you like.</p>
+
+<ul>
+<li><strong>Style it with SVG and CSS.</strong> Your <code>&lt;style&gt;</code>, classes, symbols, text and hand-drawn elements stay in the file, next to the map. GeoJSON features get the classes you choose by rules.</li>
+<li><strong>Edit and run again.</strong> Running <code>pjsvgp</code> on its own output gives the same bytes, and elements drawn from GeoJSON are rebuilt each time. There is no separate generated copy to keep in sync.</li>
+<li><strong>Change the projection in one place.</strong> The same data and styles become a different map when you change the <code>pjsvg:projection</code> definition, with any projection PROJ supports.</li>
+</ul>
+
+<figure>
+<img src="examples/world-robinson.out.svg" alt="A world map in the Robinson projection, with countries in seven colours and Japan in red">
+<figcaption>A world map from a GeoJSON file in the Robinson projection. The same file in three other projections is in <a href="samples.html#world-maps">the examples</a>.</figcaption>
+</figure>
+
+<h2 id="styling">Finish it with SVG and CSS</h2>
+<p>The same country borders, drawn in the Mercator projection around Europe and finished like an old map. <code>pjsvgp</code> only writes the <code>d</code> of each country; the sepia colours (CSS classes chosen by rules), the paper texture and the shadow along the coasts (SVG filters), the vignette (a gradient), the frame, the title and the compass rose are all ordinary SVG in the same file.</p>
+<figure>
+<img src="examples/europe-antique.out.svg" alt="An old-style sepia map of Europe in the Mercator projection, with a double frame, the title EVROPA and a compass rose">
+<figcaption><a href="examples/europe-antique.svg">europe-antique.svg</a> → <a href="examples/europe-antique.out.svg">europe-antique.out.svg</a></figcaption>
+</figure>
+
+<h2 id="how">How it works</h2>
+<p>You write an SVG file with the pjsvg namespace and give coordinates in degrees:</p>
+<pre><code>&lt;svg xmlns="http://www.w3.org/2000/svg" xmlns:pjsvg="https://pjsvg.net/2021/pjsvg"&gt;
+  &lt;pjsvg:projection id="japan"&gt;
+    &lt;pjsvg:proj4 proj="merc" lon_0="137" ellps="WGS84"/&gt;
+    &lt;pjsvg:scale x="0.0002" y="-0.0002"/&gt;
+  &lt;/pjsvg:projection&gt;
+  &lt;path pjsvg:projection="japan" pjsvg:points="130,31 135,34 139.7,35.7"/&gt;
+&lt;/svg&gt;</code></pre>
+<p><code>pjsvgp</code> computes the <code>d</code> attribute of the path (and the <code>x</code> and <code>y</code> of points) and prints the document to standard output. Everything else in the file is kept as it was, so the output is still your SVG, and you can edit it and run <code>pjsvgp</code> on it again.</p>
+
+<ul class="cards">
+<li><strong>Projections by PROJ</strong>Any projection PROJ supports, followed by scale, translate and rotate. <a href="reference.html#projection">Reference</a></li>
+<li><strong>Paths and points</strong>Straight lines, smooth splines, and adaptive subdivision so long lines follow the projection. <a href="reference.html#points">Reference</a></li>
+<li><strong>GeoJSON</strong>Embed or reference GeoJSON and draw it with CSS classes chosen by rules. <a href="reference.html#geodata">Reference</a></li>
+<li><strong>Static maps</strong>Made for maps you want to finish by hand: figures for reports, web pages and print. <a href="usage.html">Usage</a></li>
+</ul>
+
+<h2 id="install">Install</h2>
+<p>On Linux (x86_64):</p>
+<pre><code>curl -fsSL https://github.com/pjsvg/pjsvg/releases/latest/download/install.sh | bash</code></pre>
+<p>The script asks whether to install system-wide or for your user only. See <a href="usage.html#install">Usage</a> for the details, and the <a href="https://github.com/pjsvg/pjsvg/releases/latest">latest release</a> for the files and the release notes.</p>
+
+<h2 id="next">Next steps</h2>
+<ul>
+<li><a href="usage.html">Usage</a>: installing, the command line, and worked examples.</li>
+<li><a href="samples.html">Samples</a>: complete files, such as world maps in several projections.</li>
+<li><a href="reference.html">Reference</a>: every pjsvg element and attribute.</li>
+<li><a href="2021/pjsvg.html">Namespace</a>: the namespace URI <code>https://pjsvg.net/2021/pjsvg</code>.</li>
+</ul>
+</main>
+<footer class="site">
+<p>pjsvg is free software under the <a href="https://github.com/pjsvg/pjsvg/blob/main/LICENSE">MIT License</a>. Source and releases: <a href="https://github.com/pjsvg/pjsvg">github.com/pjsvg/pjsvg</a>.</p>
+</footer>
+</body>
+</html>
