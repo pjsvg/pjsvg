@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:pjsvg="https://pjsvg.net/2021/pjsvg"
+     width="400" height="420" viewBox="0 0 400 420" pjsvg:precision="1">
+  <style>
+    .ocean { fill: #ddf4ff; }
+    .land { fill: #c8e6c9; stroke: #57606a; stroke-width: 0.3; }
+    .route { fill: none; stroke: #d1242f; stroke-width: 1.5; }
+  </style>
+  <pjsvg:projection id="pacific">
+    <pjsvg:proj4 proj="robin" lon_0="150" ellps="WGS84"/>
+    <pjsvg:scale x="0.0000115" y="-0.0000115"/>
+    <pjsvg:translate x="200" y="105"/>
+  </pjsvg:projection>
+  <pjsvg:geodata id="world" src="data/world.geo.json"/>
+  <pjsvg:geodata id="route"><![CDATA[
+{"type": "Feature", "properties": {},
+ "geometry": {"type": "LineString", "coordinates":
+   [[139.8, 35.7], [-157.9, 21.3], [-118.2, 34.1], [-74, 40.7], [-0.1, 51.5]]}}
+]]></pjsvg:geodata>
+  <!-- above: without pjsvg:seam -->
+  <g pjsvg:projection="pacific">
+    <g pjsvg:geodata="world"><pjsvg:match class="land"/></g>
+    <g pjsvg:geodata="route"><pjsvg:match class="route"/></g>
+  </g>
+  <!-- below: cut at the meridian opposite lon_0 (150 + 180 = 330°, that is 30°W) -->
+  <g transform="translate(0 210)" pjsvg:projection="pacific">
+    <g pjsvg:geodata="world" pjsvg:seam="auto" pjsvg:outline="ocean"><pjsvg:match class="land"/></g>
+    <g pjsvg:geodata="route" pjsvg:seam="auto"><pjsvg:match class="route"/></g>
+  </g>
+</svg>

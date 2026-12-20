@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:pjsvg="https://pjsvg.net/2021/pjsvg"
+     width="400" height="400" viewBox="0 0 400 400" pjsvg:precision="1">
+  <style>
+    .ocean { fill: #ddf4ff; stroke: #57606a; }
+    .land { fill: #c8e6c9; stroke: #57606a; stroke-width: 0.3; }
+    .grid { fill: none; stroke: #0969da; stroke-width: 0.4; }
+  </style>
+  <pjsvg:projection id="globe">
+    <pjsvg:proj4 proj="ortho" lat_0="35" lon_0="135" ellps="WGS84"/>
+    <pjsvg:scale x="0.00003" y="-0.00003"/>
+    <pjsvg:translate x="200" y="200"/>
+  </pjsvg:projection>
+  <pjsvg:geodata id="world" src="data/world.geo.json"/>
+  <pjsvg:geodata id="grid"><![CDATA[
+{"type": "MultiLineString", "coordinates": [
+  [[45, -90], [45, 90]], [[75, -90], [75, 90]], [[105, -90], [105, 90]],
+  [[135, -90], [135, 90]], [[165, -90], [165, 90]], [[-165, -90], [-165, 90]],
+  [[-135, -90], [-135, 90]],
+  [[-180, -60], [0, -60], [180, -60]], [[-180, -30], [0, -30], [180, -30]],
+  [[-180, 0], [0, 0], [180, 0]], [[-180, 30], [0, 30], [180, 30]],
+  [[-180, 60], [0, 60], [180, 60]]]}
+]]></pjsvg:geodata>
+  <g pjsvg:projection="globe">
+    <g pjsvg:geodata="world" pjsvg:clip="circle(135,35,89.9)" pjsvg:outline="ocean">
+      <pjsvg:match class="land"/>
+    </g>
+    <g pjsvg:geodata="grid" pjsvg:clip="circle(135,35,89.9)"><pjsvg:match class="grid"/></g>
+  </g>
+</svg>
