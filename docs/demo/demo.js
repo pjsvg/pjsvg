@@ -6,6 +6,7 @@ import {
   ProjStringError,
   boundsDocument,
   clipOf,
+  presetSeam,
   seamOf,
   fit,
   zoomFrame,
@@ -16,7 +17,7 @@ import {
 } from './build.js';
 
 // The version must be the version of web/package.json (scripts/site_check.py checks it. D-050 §2).
-const CDN = 'https://cdn.jsdelivr.net/npm/@pjsvg/web@0.5.0/';
+const CDN = 'https://cdn.jsdelivr.net/npm/@pjsvg/web@0.5.1/';
 // ?dev: load pjsvg.js and pjsvg_web.wasm from demo/dev/ on the same origin, to check a local build.
 const BASE = new URLSearchParams(location.search).has('dev') ? new URL('dev/', import.meta.url).href : CDN;
 
@@ -67,6 +68,8 @@ const ui = {
   customHint: $('custom-hint'),
   proj: $('proj'),
   clip: $('clip'),
+  seamMode: $('seam-mode'),
+  seamValue: $('seam-value'),
   step: $('step'),
   world: $('world'),
   file: $('file'),
@@ -108,6 +111,8 @@ function options() {
     world: ui.world.checked,
     proj: ui.proj.value,
     clip: ui.clip.value,
+    seamMode: ui.seamMode.value,
+    seamValue: ui.seamValue.value,
   };
 }
 
@@ -118,6 +123,9 @@ function presetChanged() {
     const o = { ...options(), preset: lastPreset };
     ui.proj.value = presetProjString(o) || '+proj=robin +lon_0=0 +R=6371000';
     ui.clip.value = clipOf(o) ?? '';
+    const s = presetSeam(o);
+    ui.seamMode.value = s.seamMode;
+    ui.seamValue.value = s.seamValue;
   }
   lastPreset = id;
   schedule();
@@ -130,10 +138,11 @@ function render() {
   const custom = Boolean(PRESETS[o.preset].custom);
   ui.lat0Row.hidden = !PRESETS[o.preset].lat0;
   ui.lon0Row.hidden = custom;
+  ui.seamValue.disabled = o.seamMode !== 'value';
   ui.customRow.hidden = !custom;
   ui.customHint.hidden = !custom;
   const t0 = performance.now();
-  const key = JSON.stringify([o.preset, o.lon0, o.lat0, custom ? o.proj : '', custom ? o.clip : '']);
+  const key = JSON.stringify([o.preset, o.lon0, o.lat0, custom ? o.proj : '', custom ? o.clip : '', custom ? seamOf(o) : '']);
   if (key !== viewKey) view = null;
   if (view) {
     draw(o, view, t0);
@@ -154,7 +163,7 @@ function render() {
   }
   let b;
   try {
-    b = projs.map.bounds(clipOf(o) ?? undefined, { seam: seamOf(o) });
+    b = projs.map.bounds(clipOf(o) ?? undefined, { seam: seamOf(o) ?? undefined });
   } finally {
     projs.map.dispose();
   }
@@ -237,7 +246,7 @@ async function useFile(file) {
 
 function wire() {
   ui.preset.addEventListener('change', presetChanged);
-  for (const el of [ui.step, ui.world, ui.proj, ui.clip]) el.addEventListener('change', schedule);
+  for (const el of [ui.step, ui.world, ui.proj, ui.clip, ui.seamMode, ui.seamValue]) el.addEventListener('change', schedule);
   ui.controls.addEventListener('submit', (e) => {
     e.preventDefault();
     schedule();
